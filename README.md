@@ -91,6 +91,8 @@ echo $cart->getTaxes()[20];
 echo $cart->getTotal();
 ```
 
+Decimal tax rates are indexed by string, e.g. `$cart->getTaxes()['25.5']`.
+
 Totals can be also counted by type:
 
 ```php

@@ -19,13 +19,13 @@ use Litipk\BigNumbers\Decimal;
  */
 class CartTotals
 {
-    /** @var array<float|int,Decimal> */
+    /** @var array<int|string,Decimal> */
     private $subtotals = [];
 
-    /** @var array<float|int,Decimal> */
+    /** @var array<int|string,Decimal> */
     private $totals = [];
 
-    /** @var array<float|int,Decimal> */
+    /** @var array<int|string,Decimal> */
     private $taxes = [];
 
     /** @var Decimal */
@@ -42,11 +42,14 @@ class CartTotals
         foreach ($cart->getItems($filter) as $item) {
             $price = $cart->getItemPrice($item);
 
-            if (!isset($taxTotals[$item->getTaxRate()])) {
-                $taxTotals[$item->getTaxRate()] = Decimal::fromInteger(0);
+            // float array key is truncated to integer (25.5 => 25), PHP < 8 uses decimal separator of the locale
+            $taxRate = \str_replace(',', '.', (string) $item->getTaxRate());
+
+            if (!isset($taxTotals[$taxRate])) {
+                $taxTotals[$taxRate] = Decimal::fromInteger(0);
             }
 
-            $taxTotals[$item->getTaxRate()] = $taxTotals[$item->getTaxRate()]->add($price);
+            $taxTotals[$taxRate] = $taxTotals[$taxRate]->add($price);
 
             // weight
             if ($item instanceof WeightedCartItemInterface) {
@@ -111,7 +114,7 @@ class CartTotals
     }
 
     /**
-     * @return array<float|int,Decimal>
+     * @return array<int|string,Decimal>
      */
     public function getSubtotals(): array
     {
@@ -119,7 +122,7 @@ class CartTotals
     }
 
     /**
-     * @return array<float|int,Decimal>
+     * @return array<int|string,Decimal>
      */
     public function getTotals(): array
     {
@@ -127,7 +130,7 @@ class CartTotals
     }
 
     /**
-     * @return array<float|int,Decimal>
+     * @return array<int|string,Decimal>
      */
     public function getTaxes(): array
     {

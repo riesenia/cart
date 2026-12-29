@@ -234,6 +234,37 @@ class CartSpec extends ObjectBehavior
         $taxTotals[20]->equals(Decimal::fromInteger(1))->shouldReturn(true);
     }
 
+    public function it_counts_totals_for_decimal_tax_rates_correctly(CartItemInterface $item3, CartItemInterface $item4)
+    {
+        foreach (['C' => [$item3, 25.5], 'D' => [$item4, 25]] as $id => [$item, $taxRate]) {
+            $item->getCartId()->willReturn($id);
+            $item->getCartType()->willReturn('decimal');
+            $item->getCartQuantity()->willReturn(1);
+            $item->getUnitPrice()->willReturn(100);
+            $item->getTaxRate()->willReturn($taxRate);
+            $item->setCartQuantity(1)->shouldBeCalled();
+            $item->setCartContext($this->getContext())->shouldBeCalled();
+
+            $this->addItem($item);
+        }
+
+        foreach ([true, false] as $pricesWithVat) {
+            $this->setPricesWithVat($pricesWithVat);
+
+            $taxes = $this->getTaxes('decimal');
+            $taxes['25.5']->equals(Decimal::fromFloat(25.5))->shouldReturn(true);
+            $taxes[25]->equals(Decimal::fromInteger(25))->shouldReturn(true);
+
+            $taxBases = $this->getTaxBases('decimal');
+            $taxBases['25.5']->equals(Decimal::fromInteger(100))->shouldReturn(true);
+            $taxBases[25]->equals(Decimal::fromInteger(100))->shouldReturn(true);
+
+            $taxTotals = $this->getTaxTotals('decimal');
+            $taxTotals['25.5']->equals(Decimal::fromFloat(125.5))->shouldReturn(true);
+            $taxTotals[25]->equals(Decimal::fromInteger(125))->shouldReturn(true);
+        }
+    }
+
     public function it_handles_promotions(PromotionInterface $promotion1, PromotionInterface $promotion2)
     {
         // stub

@@ -441,7 +441,7 @@ class Cart
     /**
      * @param callable|string $filter
      *
-     * @return array<float|int,Decimal>
+     * @return array<int|string,Decimal>
      */
     public function getTaxes($filter = '~'): array
     {
@@ -451,7 +451,7 @@ class Cart
     /**
      * @param callable|string $filter
      *
-     * @return array<float|int,Decimal>
+     * @return array<int|string,Decimal>
      */
     public function getTaxBases($filter = '~'): array
     {
@@ -461,7 +461,7 @@ class Cart
     /**
      * @param callable|string $filter
      *
-     * @return array<float|int,Decimal>
+     * @return array<int|string,Decimal>
      */
     public function getTaxTotals($filter = '~'): array
     {
